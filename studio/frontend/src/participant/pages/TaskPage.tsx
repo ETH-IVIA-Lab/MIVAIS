@@ -5,6 +5,7 @@ import type { TaskPageResponse } from "../../lib/types";
 import { AudioIndicator } from "../components/AudioIndicator";
 import { BiometricIndicator } from "../components/BiometricIndicator";
 import { CohortWaitingBanner } from "../components/CohortWaitingBanner";
+import { FullscreenGate } from "../components/FullscreenGate";
 import { TaskAnswerForm, type AnswerValue } from "../components/TaskAnswerForm";
 import { TaskStepsList } from "../components/TaskStepsList";
 import { WizardPanel } from "../components/WizardPanel";
@@ -222,6 +223,7 @@ export function TaskPage() {
       </div>
 
       {data.is_wizard && <WizardPanel />}
+      <FullscreenGate required={!!ui.require_fullscreen} />
     </div>
   );
 }

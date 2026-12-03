@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { apiGet, apiPost } from "../../lib/api";
 import type { ConsentResponse, NextResponse } from "../../lib/types";
+import { enterFullscreen } from "../components/FullscreenGate";
 import { ParticipantCard } from "../components/ParticipantCard";
 
 const DEFAULT_CONSENT_HTML =
@@ -26,6 +27,8 @@ export function ConsentPage() {
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
+    // Inside the click, before anything is awaited: a browser enters full screen only then.
+    if (data?.study?.ui?.require_fullscreen) enterFullscreen();
     setBusy(true);
     try {
       const res = await apiPost<NextResponse>("/api/p/consent");
