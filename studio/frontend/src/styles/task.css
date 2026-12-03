@@ -126,6 +126,28 @@
   font-size: 0.95rem;
 }
 .likert-buttons label:hover { border-color: var(--ink-muted); background: var(--bg-soft); }
+/* Slider: a plain track without a fill (a fill would show the start value) and an 18 px thumb,
+   so that the stop labels can sit under it. The thumb is hidden while the slider is unset. */
+.slider-input { -webkit-appearance: none; appearance: none; height: 22px; background: transparent; cursor: pointer; }
+.slider-input::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: var(--line-strong); }
+.slider-input::-moz-range-track { height: 4px; border-radius: 2px; background: var(--line-strong); }
+.slider-input::-webkit-slider-thumb {
+  -webkit-appearance: none; appearance: none; width: 18px; height: 18px; margin-top: -7px;
+  border-radius: 50%; background: var(--accent); border: 2px solid var(--bg-card, #fff);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+.slider-input::-moz-range-thumb {
+  width: 14px; height: 14px; border-radius: 50%; background: var(--accent);
+  border: 2px solid var(--bg-card, #fff); box-shadow: 0 0 0 1px var(--accent);
+}
+.slider-input.slider-unset::-webkit-slider-thumb { opacity: 0; }
+.slider-input.slider-unset::-moz-range-thumb { opacity: 0; }
+.slider-input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.slider-stops { position: relative; height: 1.4em; margin-top: 2px; }
+.slider-stops span {
+  position: absolute; top: 0; transform: translateX(-50%);
+  font-size: 0.8rem; color: var(--ink-muted); font-variant-numeric: tabular-nums; white-space: nowrap;
+}
 .likert-buttons label.selected { background: var(--accent); border-color: var(--accent); color: white; font-weight: 600; }
 
 .task-form textarea { width: 100%; min-height: 100px; resize: vertical; }

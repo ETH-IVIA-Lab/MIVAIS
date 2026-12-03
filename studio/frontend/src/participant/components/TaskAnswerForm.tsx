@@ -16,6 +16,8 @@ function defaultValueFor(task: Task): AnswerValue {
     case "likert":
       return {};
     case "slider": {
+      // start_unset: no value until the participant picks one (no anchor).
+      if (task.start_unset) return null;
       const lo = task.min ?? 0;
       const hi = task.max ?? 100;
       return task.default_value ?? (lo + hi) / 2;
@@ -157,34 +159,63 @@ export function TaskAnswerForm({
         </>
       )}
 
-      {task.type === "slider" && (
-        <>
-          <div className="slider-field">
-            <div className="likert-scale-head">
-              <span className="muted small">{task.min_label || String(task.min ?? 0)}</span>
-              {task.show_value !== false && (
-                <strong className="slider-value">
-                  {typeof value === "number" ? value : task.default_value ?? ""}
-                  {task.unit ? ` ${task.unit}` : ""}
-                </strong>
+      {task.type === "slider" && (() => {
+        const lo = task.min ?? 0;
+        const hi = task.max ?? 100;
+        const step = task.step ?? 1;
+        const unset = typeof value !== "number";
+        const pick = (raw: string) => setValue(Number(raw));
+        // With start_unset the stops are drawn as labelled ticks, each centred under the
+        // thumb's position for that value (the thumb is 18 px wide, see task.css).
+        const stops = task.start_unset ? rangeInclusive(lo, hi, step) : [];
+        return (
+          <>
+            <div className="slider-field">
+              <div className="likert-scale-head">
+                <span className="muted small">{task.min_label || String(lo)}</span>
+                {task.show_value !== false && (
+                  <strong className="slider-value">
+                    {unset ? (task.start_unset ? "–" : task.default_value ?? "") : value}
+                    {task.unit && !unset ? ` ${task.unit}` : ""}
+                  </strong>
+                )}
+                <span className="muted small">{task.max_label || String(hi)}</span>
+              </div>
+              <input
+                type="range"
+                // Only a start_unset slider gets the plain track (task.css); others look as before.
+                className={task.start_unset ? `slider-input${unset ? " slider-unset" : ""}` : undefined}
+                min={lo}
+                max={hi}
+                step={step}
+                value={unset ? (lo + hi) / 2 : (value as number)}
+                aria-valuetext={unset ? "No answer yet" : `${value}${task.unit ? ` ${task.unit}` : ""}`}
+                onChange={(e) => pick(e.target.value)}
+                // A click on the middle of the track does not change the value of an unset
+                // slider, so no change event fires; the release sets it.
+                onPointerUp={(e) => pick(e.currentTarget.value)}
+                style={{ width: "100%" }}
+              />
+              {stops.length > 0 && (
+                <div className="slider-stops" aria-hidden="true">
+                  {stops.map((v) => (
+                    <span
+                      key={v}
+                      style={{ left: `calc(9px + ${(v - lo) / (hi - lo || 1)} * (100% - 18px))` }}
+                    >
+                      {v}
+                      {task.unit ? ` ${task.unit}` : ""}
+                    </span>
+                  ))}
+                </div>
               )}
-              <span className="muted small">{task.max_label || String(task.max ?? 100)}</span>
             </div>
-            <input
-              type="range"
-              min={task.min ?? 0}
-              max={task.max ?? 100}
-              step={task.step ?? 1}
-              value={typeof value === "number" ? value : ((task.min ?? 0) + (task.max ?? 100)) / 2}
-              onChange={(e) => setValue(Number(e.target.value))}
-              style={{ width: "100%" }}
-            />
-          </div>
-          <button type="submit" className="btn primary" disabled={busy || !stepsGateOk}>
-            Submit
-          </button>
-        </>
-      )}
+            <button type="submit" className="btn primary" disabled={busy || !stepsGateOk || unset}>
+              Submit
+            </button>
+          </>
+        );
+      })()}
 
       {task.type === "number_input" && (
         <>

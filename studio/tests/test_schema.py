@@ -166,3 +166,27 @@ class TestRefSafety:
         )
         with pytest.raises(StudyLoadError, match="nonexistent"):
             load_study_dir(study_dir)
+
+
+class TestSliderStartUnset:
+    def _study(self, **task):
+        base = {"id": "acc", "type": "slider", "min": 0, "max": 100, "step": 10}
+        base.update(task)
+        return {
+            "id": "x", "name": "X", "mode": "singleplayer",
+            "blocks": [{"id": "b", "tasks": [base]}],
+        }
+
+    def test_start_unset_defaults_to_false(self):
+        cfg = StudyConfig.model_validate(self._study())
+        assert cfg.blocks[0].tasks[0].start_unset is False
+
+    def test_start_unset_loads(self):
+        cfg = StudyConfig.model_validate(self._study(start_unset=True))
+        task = cfg.blocks[0].tasks[0]
+        assert task.start_unset is True
+        assert task.default_value is None
+
+    def test_start_unset_rejects_default_value(self):
+        with pytest.raises(Exception, match="start_unset"):
+            StudyConfig.model_validate(self._study(start_unset=True, default_value=50))
