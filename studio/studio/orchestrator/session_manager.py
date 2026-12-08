@@ -637,8 +637,17 @@ class SessionManager:
         run = participant.task_runs[-1]
         if step_id in run.checked_steps:
             return False
+        # One atomic $addToSet on the stored run, not a save of this copy of the participant: two
+        # auto-checks fired by VA events that arrive together each hold their own copy, and saving
+        # both would drop the step the other one added (tests/test_step_check_race.py).
+        index = len(participant.task_runs) - 1
+        result = await Participant.get_motor_collection().update_one(
+            {"_id": participant.id, f"task_runs.{index}.task_id": task.get("id")},
+            {"$addToSet": {f"task_runs.{index}.checked_steps": step_id}},
+        )
+        if result.modified_count == 0:
+            return False
         run.checked_steps.append(step_id)
-        await participant.save()
         logging_id = (task.get("mivais_config") or {}).get("logging_id")
         await self._record_event(
             session.study_id, session.id, type="task_step_checked",
