@@ -133,6 +133,10 @@ class UIConfig(_StrictModel):
     task_steps_position: Literal["right", "left", "hidden"] = "right"
     show_presence: bool = True
     theme: Literal["light", "dark", "auto"] = "light"
+    # True: the consent button puts the browser into full screen (a browser allows that only on a
+    # click), and every task page is covered by a prompt to go back into full screen whenever the
+    # participant has left it, so that no other tab or window is in view during the study.
+    require_fullscreen: bool = False
 
 
 # ── Task primitives ──────────────────────────────────────────────────────────
