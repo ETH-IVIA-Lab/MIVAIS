@@ -4,11 +4,15 @@ import type { TaskStepsResponse } from "../../lib/types";
 
 export function useTaskSteps(taskId: string | undefined) {
   const [checked, setChecked] = useState<Set<string>>(new Set());
+  // The task the server's last answer was about: right after a task change, `checked` may still
+  // hold the previous task's steps.
+  const [checkedTask, setCheckedTask] = useState<string | null>(null);
 
   const refresh = useCallback(async () => {
     try {
       const data = await apiGet<TaskStepsResponse>("/api/p/task/steps");
       setChecked(new Set(data.checked));
+      setCheckedTask(data.task_id);
     } catch {
       // transient network hiccup; next poll will catch up
     }
@@ -34,10 +38,11 @@ export function useTaskSteps(taskId: string | undefined) {
         checked: isChecked,
       });
       setChecked(new Set(data.checked));
+      setCheckedTask(data.task_id);
     } catch {
       // offline tolerance — local toggle stays
     }
   }, []);
 
-  return { checked, toggle, refresh };
+  return { checked, checkedTask, toggle, refresh };
 }

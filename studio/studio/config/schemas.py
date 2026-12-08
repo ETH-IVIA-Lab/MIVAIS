@@ -133,6 +133,11 @@ class UIConfig(_StrictModel):
     task_steps_position: Literal["right", "left", "hidden"] = "right"
     show_presence: bool = True
     theme: Literal["light", "dark", "auto"] = "light"
+    # "full": a va_interaction task shows the VA's frame alone, filling the window, with no task
+    # bar, side panel or answer form. Studio submits the task by itself once every required step
+    # is ticked (the VA ticks them through auto_check_on). A task without a required step, or with
+    # a text answer, keeps the panel, since nothing else could end it.
+    va_layout: Literal["panel", "full"] = "panel"
 
 
 # ── Task primitives ──────────────────────────────────────────────────────────

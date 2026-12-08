@@ -53,8 +53,17 @@ export function TaskPage() {
   const biometricEnabled = !!study?.recording?.biometric;
   const heartRate = useHeartRateMonitor();
 
-  const { checked: checkedSteps, toggle: toggleStep, refresh: refreshSteps } = useTaskSteps(task?.id);
+  const { checked: checkedSteps, checkedTask, toggle: toggleStep, refresh: refreshSteps } = useTaskSteps(task?.id);
   useVaEventBridge(data?.iframe_url, refreshSteps);
+
+  // ui.va_layout "full": the VA's frame alone fills the window (see UIConfig.va_layout).
+  const requiredSteps = (task?.task_steps || []).filter((s) => s.required).map((s) => s.id);
+  const fullVa =
+    ui.va_layout === "full" &&
+    !!data?.iframe_url &&
+    task?.type === "va_interaction" &&
+    task.answer?.type !== "text" &&
+    requiredSteps.length > 0;
   const cohortEtaSeconds = useMultiplayerTaskSync(study?.mode === "multiplayer", data?.task_index, load);
 
   const handleSubmit = useCallback(
@@ -75,7 +84,17 @@ export function TaskPage() {
     [load],
   );
 
- 
+  // In the full layout there is no button: the task is submitted once, as soon as the server says
+  // that every required step of this task is ticked. A failed submit is offered again by hand.
+  const autoSubmitted = useRef<string | null>(null);
+  const allRequiredChecked = requiredSteps.every((id) => checkedSteps.has(id));
+  useEffect(() => {
+    if (!fullVa || !task || busy || autoSubmitted.current === task.id) return;
+    if (checkedTask !== task.id || !allRequiredChecked) return;
+    autoSubmitted.current = task.id;
+    void handleSubmit("submit", "");
+  }, [fullVa, task, busy, checkedTask, allRequiredChecked, handleSubmit]);
+
   useEffect(() => {
     const secs = task?.timer_seconds;
     if (!ui.show_timer || !secs) {
@@ -114,6 +133,26 @@ export function TaskPage() {
   if (!data) return null;
   if (data.interrupted) return <InterruptedView />;
   if (!task || !study) return null;
+
+  if (fullVa) {
+    return (
+      <div className="va-full">
+        <AudioIndicator state={audioRecorder.state} queuedCount={audioRecorder.queuedCount} />
+        {biometricEnabled && <BiometricIndicator status={heartRate.status} bpm={heartRate.bpm} />}
+        {data.waiting_for_cohort && <CohortWaitingBanner secondsRemaining={cohortEtaSeconds} />}
+        <iframe className="va-full-frame" id="va-iframe" src={data.iframe_url ?? undefined} title="Visual Analytics System" allow="fullscreen" />
+        {submitError && (
+          <div className="va-full-error" role="alert">
+            <span>{submitError}</span>
+            <button type="button" className="btn primary" disabled={busy} onClick={() => handleSubmit("submit", "")}>
+              Try again
+            </button>
+          </div>
+        )}
+        {data.is_wizard && <WizardPanel />}
+      </div>
+    );
+  }
 
   const isVa = !!(data.iframe_url && (task.type === "va_interaction" || task.with_va));
   const totalTasks = data.total_tasks ?? 1;
