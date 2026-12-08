@@ -67,6 +67,7 @@ Fields on a `va_systems.<id>` entry (`config/schemas.py:61-107`):
 | `room_param: str = "room"` | override the query-param name if your app doesn't use `room` |
 | `token_env: str | None` | env var holding an access token to append to the URL |
 | `token_param: str = "token"` | query-param name for the token |
+| `iframe_allow: list = []` | browser features the task iframe may use beyond full screen: `camera`, `microphone` (opt-in; the browser still asks the participant) |
 | `cwd`, `spawn_cmd` | spawned mode only — working directory + command template (supports `{port}`) |
 | `compose: {file, service, project?}` | spawned mode, docker-compose flavor instead of a bare subprocess |
 | `recording_dir_override` | spawned mode — where your app writes `session_*.jsonl`, if not co-locatable with Studio's default assumption |

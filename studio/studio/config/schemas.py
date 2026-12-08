@@ -74,6 +74,10 @@ class VAConfig(_StrictModel):
     token_param: str = "token"
     room_per_session: bool = True
     room_param: str = "room"
+    # Browser features the participant's task page lets the VA's iframe use, beyond full screen.
+    # Empty by default: a VA that needs the camera (e.g. webcam gaze tracking) or the microphone
+    # asks for it here, and the browser still asks the participant for permission.
+    iframe_allow: list[Literal["camera", "microphone"]] = Field(default_factory=list)
 
     @model_validator(mode="after")
     def _ensure_default_variant(self) -> "VAConfig":

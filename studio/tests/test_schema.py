@@ -6,6 +6,7 @@ Loads the bundled demo studies end-to-end through the real loader (including
 from __future__ import annotations
 
 import pytest
+from pydantic import ValidationError
 
 from studio.config.loader import StudyLoadError, load_study_dir
 from studio.config.schemas import StudyConfig
@@ -61,6 +62,15 @@ class TestValidators:
         }
         base.update(overrides)
         return base
+
+    def test_iframe_allow_is_opt_in(self):
+        va = {"system": "a", "spawn_cmd": "a {port}", "iframe_url": "http://x/{port}/"}
+        cfg = StudyConfig.model_validate(self._study(va_systems={"a": va}))
+        assert cfg.va_systems["a"].iframe_allow == []
+        cfg = StudyConfig.model_validate(self._study(va_systems={"a": {**va, "iframe_allow": ["camera"]}}))
+        assert cfg.va_systems["a"].iframe_allow == ["camera"]
+        with pytest.raises(ValidationError):
+            StudyConfig.model_validate(self._study(va_systems={"a": {**va, "iframe_allow": ["geolocation"]}}))
 
     def test_multiple_va_systems_requires_primary(self):
         with pytest.raises(Exception):
