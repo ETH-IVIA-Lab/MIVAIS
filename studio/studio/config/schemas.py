@@ -326,6 +326,18 @@ class SliderTask(_TaskBase):
     unit: str = ""             # rendered after the live value, e.g. "%"
     default_value: float | None = None  # None → slider starts at the midpoint
     show_value: bool = True    # display the numeric value while dragging
+    # Start with no value: no thumb until the first click, and Submit stays
+    # disabled until then, so that no start value anchors the answer. The
+    # stops (every ``step``) are drawn as labelled ticks.
+    start_unset: bool = False
+
+    @model_validator(mode="after")
+    def _start_unset_has_no_default(self) -> "SliderTask":
+        if self.start_unset and self.default_value is not None:
+            raise ValueError(
+                f"slider task {self.id!r}: start_unset cannot be combined with default_value"
+            )
+        return self
 
 
 class NumberInputTask(_TaskBase):

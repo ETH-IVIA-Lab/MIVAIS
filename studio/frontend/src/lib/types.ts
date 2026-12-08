@@ -210,6 +210,7 @@ export interface Task {
   unit?: string;
   default_value?: number | null;
   show_value?: boolean;
+  start_unset?: boolean;
   answer?: { type: "text" | "capture_state" | string; world_state_key?: string };
   prompt_html?: string;
   body_html?: string;
