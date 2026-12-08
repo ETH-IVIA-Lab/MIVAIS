@@ -636,6 +636,7 @@ class TaskPageResponse(NextResponse):
     total_tasks: int | None = None
     block_id: str | None = None
     iframe_url: str | None = None
+    iframe_allow: list[str] | None = None
     waiting_for_cohort: bool | None = None
     is_wizard: bool | None = None
 
@@ -748,6 +749,7 @@ async def task_page(request: Request) -> TaskPageResponse:
         if agent_id:
             sep = "&" if "?" in iframe_url else "?"
             iframe_url = f"{iframe_url}{sep}role={agent_id}"
+    iframe_allow = list(cfg.va_systems[va_system_id].iframe_allow) if iframe_url else None
 
     return TaskPageResponse(
         participant=participant.model_dump(mode="json"),
@@ -758,6 +760,7 @@ async def task_page(request: Request) -> TaskPageResponse:
         total_tasks=len(applied),
         block_id=block_id,
         iframe_url=iframe_url,
+        iframe_allow=iframe_allow,
         waiting_for_cohort=waiting_for_cohort,
         is_wizard=_role_is_wizard_sync(study, participant.role),
     )

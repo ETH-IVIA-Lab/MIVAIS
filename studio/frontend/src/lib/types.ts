@@ -227,6 +227,8 @@ export interface TaskPageResponse extends NextResponse {
   total_tasks?: number;
   block_id?: string;
   iframe_url?: string | null;
+  /** Browser features the VA's iframe may use beyond full screen (VAConfig.iframe_allow). */
+  iframe_allow?: string[] | null;
   waiting_for_cohort?: boolean;
   is_wizard?: boolean;
 }
